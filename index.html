@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .header {
+      background-color: aliceblue;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      width: 250px;
+      border: 1px solid rgb(147, 200, 246);
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: rgb(0, 109, 204);
+      color: white;
+      margin: 5px;
+    }
+    #booksGrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+  </style>
+  <body>
+    <div class="header">
+      <h1>Books APP</h1>
+      <input type="text" id="searchInput" placeholder="Enter the name" />
+      <button onclick="search()">Search</button>
+      <button onclick="loadBooks('Fiction')">FICTION</button>
+      <button onclick="loadBooks('Science')">SCIENCE</button>
+      <button onclick="loadBooks('History')">HISTORY</button>
+      <button onclick="showFavs()">Favorites</button>
+    </div>
+    <div id="booksGrid"></div>
+
+    <script>
+      const grid = document.getElementById("booksGrid");
+      let favorites = JSON.parse(localStorage.getItem("myFavs")) || [];
+
+      async function loadBooks(query) {
+        grid.innerHTML = "soxranitsia";
+        const res = await fetch(
+          `https://www.googleapis.com/books/v1/volumes?q=${query}`,
+        );
+        const data = await res.json();
+        render(data.items);
+        console.log(data);
+      }
+
+      function render(books) {
+        grid.innerHTML = "";
+        if (!books) {
+          grid.innerHTML = "nothing";
+          return;
+        }
+
+        books.forEach((item) => {
+          const book = item.volumeInfo;
+          const isLiked = favorites.includes(item.id) ? "active" : "";
+          grid.innerHTML += ` <div class="card">
+        <img src="${book.imageLinks?.thumbnail}" />
+        <h3>${book.title}</h3>
+        <p>Language:${book.language.toUpperCase()}</p>
+        <button class="like-btn ${isLiked}" onclick="toggleLike("${item.id}")">like</button>
+      </div>`;
+        });
+        function search() {
+          const text = document.getElementById("searchInput").value;
+          loadBooks(text);
+        }
+      }
+      function toggleLike(id) {
+        if (favorites.includes(id)) {
+          favorites = favorites.filter((favId) => favid !== id);
+        } else {
+          favorites.push(id);
+        }
+        localStorage.setItem("myFavs", JSON.stringify(favorites));
+        alert("uploading");
+        search();
+      }
+      async function showFavs() {
+        if (favorites.length === 0) return alert("noting");
+        grid.innerHTML = "wait";
+        let favData = [];
+        for (let id of favorites) {
+          const res = await fetch(
+            `https://www.googleapis.com/books/v1/volumes/${id}`,
+          );
+          const data = await res.json();
+          favData.push(data);
+        }
+        render(favData);
+      }
+      loadBooks("Coding");
+    </script>
+  </body>
+</html>
